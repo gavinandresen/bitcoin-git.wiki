@@ -29,7 +29,7 @@ A new standard transaction type (scriptPubKey) that is relayed by clients and in
 
     m {pubkey}...{pubkey} n OP_CHECKMULTISIG
 
-But only for n \<= 3.
+But only for n less than 3.
 
 OP_CHECKMULTISIG transactions are redeemed using a standard scriptSig:
     OP_0 ...signatures...
