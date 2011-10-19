@@ -24,15 +24,30 @@ OP_EVAL will re-define the existing OP_NOP1 opcode, and will function as follows
 * If there are any OP_CODESEPARATORs in the deserialized script then transaction validation fails.
 * If there are any OP_EVALs in the deserialized script they are also executed, but recursion is limited to a depth of 2.
 
-A new standard transaction type that is relayed by clients and included in mined blocks is also defined:
+A new standard transaction type (scriptPubKey) that is relayed by clients and included in mined blocks is also defined:
 
     DUP HASH160 <20-byte-hash-value> EQUALVERIFY OP_EVAL
 
+Which is redeemed by a standard scriptSig:
+    ...<signatures>... <serialized script>
+
+Transactions that redeem standard OP_EVAL scriptPubKeys are only considered standard if the <serialized script> is, itself, one of the standard transaction types.
+
 ==Rationale==
 
+OP_EVAL allows the receiver of bitcoins to specify how they can be spent when they are spent, instead of requiring the sender of the bitcoins to know the details of how the bitcoins may be redeemed. The sender only needs to know the hash of the <serialized script>.
 
+If <serialized script> is a large or complicated multi-signature script, then the burden of paying for it (in increased transaction fees due to more signature operations or transaction size) is moved from the sender to the receiver.
+
+The main objection to OP_EVAL is that it adds complexity, and complexity is the enemy of security. Also, evaluating data as code has a long record of being a source of security vulnerabilties.
+
+That same argument can be applied to the existing Bitcoin 'scripting' system; scriptPubKeys are transmit as data across the network and are then interpreted by every bitcoin implementation. OP_EVAL just moves the data that will be interpreted. It is debatable whether or not the entire idea of putting a little interpreted expression evaluation language at the core of Bitcoin was brilliant or stupid, but the existence of OP_EVAL does not make the expression language less secure.
 
 ==Backwards Compatibility==
+
+Surprisingly, because OP_EVAL redefines the OP_NOP1 opcode, OP_EVAL transactions are backwards-compatible with old clients and miners.
+
+Miners will be asked to put the string "OP_EVAL" in blocks that they produce, so acceptance of the new feature can be measured. When a majority of blocks contain "OP_EVAL"...  HOW TO ROLL OUT?
 
 ==Reference Implementation==
 
@@ -43,6 +58,7 @@ https://github.com/gavinandresen/bitcoin-git/tree/op_eval
 https://bitcointalk.org/index.php?topic=46538
 
 The "Bitcoin Address 01" BIP
+M-of-N Multisignature Transactions BIP
 
 ==Copyright==
 
