@@ -23,6 +23,7 @@ OP_EVAL will re-define the existing OP_NOP1 opcode, and will function as follows
 * If there is no item on the top of the stack or the item is not a valid script then transaction validation fails.
 * If there are any OP_CODESEPARATORs in the deserialized script then transaction validation fails.
 * If there are any OP_EVALs in the deserialized script they are also executed, but recursion is limited to a depth of 2.
+* Transaction verification must fail if interpreting OP_EVAL as a no-op would cause the verification to fail.
 
 A new standard transaction type (scriptPubKey) that is relayed by clients and included in mined blocks is also defined:
 
@@ -35,9 +36,9 @@ Transactions that redeem standard OP_EVAL scriptPubKeys are only considered stan
 
 ==Rationale==
 
-OP_EVAL allows the receiver of bitcoins to specify how they can be spent when they are spent, instead of requiring the sender of the bitcoins to know the details of how the bitcoins may be redeemed. The sender only needs to know the hash of the ''serialized script''.
+OP_EVAL allows the receiver of bitcoins to specify how they can be spent when they are spent, instead of requiring the sender of the bitcoins to know the details of how the bitcoins may be redeemed. The sender only needs to know the hash of the ''serialized script'', and one new type of bitcoin address can be used to send coins into arbitrarily complex transactions.
 
-If ''serialized script'' is a large or complicated multi-signature script, then the burden of paying for it (in increased transaction fees due to more signature operations or transaction size) is moved from the sender to the receiver.
+If ''serialized script'' is a large or complicated multi-signature script, then the burden of paying for it (in increased transaction fees due to more signature operations or transaction size) is shifted from the sender to the receiver.
 
 The main objection to OP_EVAL is that it adds complexity, and complexity is the enemy of security. Also, evaluating data as code has a long record of being a source of security vulnerabilties.
 
@@ -45,9 +46,19 @@ That same argument can be applied to the existing Bitcoin 'scripting' system; sc
 
 ==Backwards Compatibility==
 
-Surprisingly, because OP_EVAL redefines the OP_NOP1 opcode, OP_EVAL transactions are backwards-compatible with old clients and miners.
+Surprisingly, because OP_EVAL redefines the OP_NOP1 opcode, standard OP_EVAL transactions will validate with old clients and miners. They will check only that the ''serialized script'' hashes to the correct value; the OP_EVAL will be interpreted as a no-op, and as long as the hash is correct the transaction will be considered valid (no signature checking will be done by old clients and miners).
 
-Miners will be asked to put the string "OP_EVAL" in blocks that they produce, so acceptance of the new feature can be measured. When a majority of blocks contain "OP_EVAL"...  HOW TO ROLL OUT?
+Avoiding a block-chain split by malicious OP_EVAL transactions requires careful handling of two cases:
+
+1. An OP_EVAL transaction that is invalid for new clients/miners but valid for old clients/miners.
+2. An OP_EVAL transaction that is valid for new clients/miners but invalid for old clients/miners.
+
+For case (1), new clients and miners will be coded to interpret OP_EVAL as a no-op until February 1, 2012. Before then, miners will be asked to put the string "OP_EVAL" in blocks that they produce so that hashing power that supports the new opcode can be gauged.  If less than 50% of miners accept the change as of January 15, 2012 the rollout will be postponed or stopped until more than 50% of hashing power supports OP_EVAL.
+
+For case (2), new clients and miners will be written to make sure that transactions involving OP_EVAL are valid if OP_EVAL is interpreted as a no-op.
+Example of a transaction that must fail for both old and new miners/clients:
+  scriptSig:  '''serialized OP_11'''
+  scriptPubKey:  OP_EVAL OP_11 OP_EQUAL
 
 ==Reference Implementation==
 
