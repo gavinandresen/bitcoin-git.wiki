@@ -1,0 +1,49 @@
+<pre>
+  BIP: ???
+  Title: OP_EVAL
+  Author: Gavin Andresen <gavinandresen@gmail.com>
+  Status: Draft
+  Type: Standards Track
+  Created: 18-10-2011
+</pre>
+
+==Abstract==
+
+This BIP describes a new opcode (OP_EVAL) for the [https://en.bitcoin.it/wiki/Script Bitcoin scripting system], and a new 'standard' transaction type that uses it to enables the receiver of bitcoins to specify the transaction type needed to re-spend them.
+
+==Motivation==
+
+Enable "end-to-end" secure wallets and payments to fund escrow transactions or other complex transactions in a way that is backwards-compatible for old clients and miners.
+
+==Specification==
+
+OP_EVAL will re-define the existing OP_NOP1 opcode, and will function as follows:
+
+* When executed during transaction verification, pops the item from the top of the stack, deserializes it, and executes the resulting script.
+* If there is no item on the top of the stack or the item is not a valid script then transaction validation fails.
+* If there are any OP_CODESEPARATORs in the deserialized script then transaction validation fails.
+* If there are any OP_EVALs in the deserialized script they are also executed, but recursion is limited to a depth of 2.
+
+A new standard transaction type that is relayed by clients and included in mined blocks is also defined:
+
+    DUP HASH160 <20-byte-hash-value> EQUALVERIFY OP_EVAL
+
+==Rationale==
+
+
+
+==Backwards Compatibility==
+
+==Reference Implementation==
+
+https://github.com/gavinandresen/bitcoin-git/tree/op_eval
+
+==SEE ALSO==
+
+https://bitcointalk.org/index.php?topic=46538
+
+The "Bitcoin Address 01" BIP
+
+==Copyright==
+
+This document has been placed in the public domain.
