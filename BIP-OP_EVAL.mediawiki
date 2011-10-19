@@ -53,7 +53,7 @@ Avoiding a block-chain split by malicious OP_EVAL transactions requires careful 
 1. An OP_EVAL transaction that is invalid for new clients/miners but valid for old clients/miners.
 2. An OP_EVAL transaction that is valid for new clients/miners but invalid for old clients/miners.
 
-For case (1), new clients and miners will be coded to interpret OP_EVAL as a no-op until February 1, 2012. Before then, miners will be asked to put the string "OP_EVAL" in blocks that they produce so that hashing power that supports the new opcode can be gauged.  If less than 50% of miners accept the change as of January 15, 2012 the rollout will be postponed or stopped until more than 50% of hashing power supports OP_EVAL.
+For case (1), new clients and miners will be coded to interpret OP_EVAL as a no-op until February 1, 2012. Before then, miners will be asked to put the string "OP_EVAL" in blocks that they produce so that hashing power that supports the new opcode can be gauged.  If less than 50% of miners accept the change as of January 15, 2012 the rollout will be postponed until more than 50% of hashing power supports OP_EVAL (the rollout will be rejected if it becomes clear that a majority of hashing power will not be achieved).
 
 For case (2), new clients and miners will be written to make sure that transactions involving OP_EVAL are valid if OP_EVAL is interpreted as a no-op.
 Example of a transaction that must fail for both old and new miners/clients:
