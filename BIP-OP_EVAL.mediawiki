@@ -27,10 +27,10 @@ OP_EVAL will re-define the existing OP_NOP1 opcode, and will function as follows
 
 A new standard transaction type (scriptPubKey) that is relayed by clients and included in mined blocks is also defined:
 
-    DUP HASH160 ''20-byte-hash-value'' EQUALVERIFY OP_EVAL
+    DUP HASH160 {20-byte-hash-value} EQUALVERIFY OP_EVAL
 
 Which is redeemed by a standard scriptSig:
-    ''...signatures...'' ''serialized script''
+    ...signatures... {serialized script}
 
 Transactions that redeem standard OP_EVAL scriptPubKeys are only considered standard if the ''serialized script'' is, itself, one of the standard transaction types.
 
@@ -57,7 +57,7 @@ For case (1), new clients and miners will be coded to interpret OP_EVAL as a no-
 
 For case (2), new clients and miners will be written to make sure that transactions involving OP_EVAL are valid if OP_EVAL is interpreted as a no-op.
 Example of a transaction that must fail for both old and new miners/clients:
-  scriptSig:  '''serialized OP_11'''
+  scriptSig:  {serialized OP_11}
   scriptPubKey:  OP_EVAL OP_11 OP_EQUAL
 
 ==Reference Implementation==
@@ -68,7 +68,8 @@ https://github.com/gavinandresen/bitcoin-git/tree/op_eval
 
 https://bitcointalk.org/index.php?topic=46538
 
-The "Bitcoin Address 01" BIP
+"Bitcoin Address 01" BIP
+
 M-of-N Multisignature Transactions BIP
 
 ==Copyright==
