@@ -1,10 +1,11 @@
-BIP: ???
-Title: Bitcoin Address 01
-Author: Gavin Andresen <gavinandresen@gmail.com>
-Status: Pre-Draft
-Type: Standards Track
-Created: 18-10-2011
-
+<pre>
+  BIP: ???
+  Title: Bitcoin Address 01
+  Author: Gavin Andresen <gavinandresen@gmail.com>
+  Status: Pre-Draft
+  Type: Standards Track
+  Created: 18-10-2011
+</pre>
 ==Abstract==
 
 This BIP describes a new type of Bitcoin address to support arbitrarily complex transactions.
