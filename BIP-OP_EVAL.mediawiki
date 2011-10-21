@@ -44,14 +44,24 @@ The main objection to OP_EVAL is that it adds complexity, and complexity is the 
 
 That same argument can be applied to the existing Bitcoin 'scripting' system; scriptPubKeys are transmit as data across the network and are then interpreted by every bitcoin implementation. OP_EVAL just moves the data that will be interpreted. It is debatable whether or not the entire idea of putting a little interpreted expression evaluation language at the core of Bitcoin was brilliant or stupid, but the existence of OP_EVAL does not make the expression language less secure.
 
+There is a potential 1-confirmation attack on old clients that interepret OP_EVAL as a no-op, but it is expensive and difficult in practice. The attack is:
+
+# Attacker creates an OP_EVAL transaction that is valid as seen by old clients, but invalid for new clients.
+# Attacker also creates a standard transaction that spends the OP_EVAL transaction, and pays the victim.
+# Attacker manages to mine a block that contains both transactions. If the victim accepts the 1-confirmation payment, then the attacker wins because both transactions will be invalidated when the rest of the network overwrites the attacker's invalid block.
+
+The attack is expensive because it requires the attacker create a block that they know will be invalidated. It is difficult because bitcoin businesses should not accept 1-confirmation transactions for higher-value transactions.
+
 ==Backwards Compatibility==
 
 Surprisingly, because OP_EVAL redefines the OP_NOP1 opcode, standard OP_EVAL transactions will validate with old clients and miners. They will check only that the ''serialized script'' hashes to the correct value; the OP_EVAL will be interpreted as a no-op, and as long as the hash is correct the transaction will be considered valid (no signature checking will be done by old clients and miners).
 
+Old clients will ignore OP_EVAL transactions and transactions that depend on them until they are put into a block by either an old miner that includes non-standard transactions in its blocks or by a new miner.
+
 Avoiding a block-chain split by malicious OP_EVAL transactions requires careful handling of two cases:
 
-1. An OP_EVAL transaction that is invalid for new clients/miners but valid for old clients/miners.
-2. An OP_EVAL transaction that is valid for new clients/miners but invalid for old clients/miners.
+# An OP_EVAL transaction that is invalid for new clients/miners but valid for old clients/miners.
+# An OP_EVAL transaction that is valid for new clients/miners but invalid for old clients/miners.
 
 For case (1), new clients and miners will be coded to interpret OP_EVAL as a no-op until February 1, 2012. Before then, miners will be asked to put the string "OP_EVAL" in blocks that they produce so that hashing power that supports the new opcode can be gauged.  If less than 50% of miners accept the change as of January 15, 2012 the rollout will be postponed until more than 50% of hashing power supports OP_EVAL (the rollout will be rejected if it becomes clear that a majority of hashing power will not be achieved).
 
