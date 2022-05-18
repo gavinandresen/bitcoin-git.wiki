@@ -1,1 +1,1 @@
-Welcome to the bitcoin-git wiki!
+Welcome to the bitcoin wiki!
